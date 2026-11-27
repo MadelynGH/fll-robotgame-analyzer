@@ -1,5 +1,10 @@
 .inputGroup {
     margin: 20px;
+    display: flex;
+    flex-flow: row wrap;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .inputGroup label {
