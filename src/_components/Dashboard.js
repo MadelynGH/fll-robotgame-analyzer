@@ -23,12 +23,22 @@ function RunDisplay({ loggedRuns }) {
             height: "fit-content",
             marginLeft: "auto",
             marginRight: "auto",
-            borderRadius: "10px",
-            gap: "20px"
+            borderRadius: "10px"
         }}>
-            {JSON.stringify(loggedRuns[runCarouselState])}
-            <button onClick={() => updateRunCarouselState((runCarouselState - 1) >= 0 ? ((runCarouselState - 1) % loggedRuns.length) : (loggedRuns.length - 1))}>{"<-"}</button>
-            <button onClick={() => updateRunCarouselState((runCarouselState + 1) % loggedRuns.length)}>{"->"}</button>
+            {/* {JSON.stringify(loggedRuns[runCarouselState])} */}
+            <h3 style={{width: "100%"}}>Run {runCarouselState + 1}</h3>
+            <ul style={{lineHeight: "2"}}>
+                {Object.keys(loggedRuns[runCarouselState]).map((item, index) => {
+                    return (
+                        <li style={{fontWeight: "600"}} key={index}>{item}: <span style={{fontWeight: "700"}}>{loggedRuns[runCarouselState][item]}</span></li>
+                    );
+                })}
+            </ul>
+            <div style={{width: "100%", height: "0"}}></div>
+            <div>
+                <button onClick={() => updateRunCarouselState((runCarouselState - 1) >= 0 ? ((runCarouselState - 1) % loggedRuns.length) : (loggedRuns.length - 1))}>{"←"}</button>
+                <button onClick={() => updateRunCarouselState((runCarouselState + 1) % loggedRuns.length)}>{"→"}</button>
+            </div>
         </div>
     );
 }
