@@ -1,4 +1,4 @@
-import styles from "./styles.module.css";
+import styles from "./MissionForm.module.css";
 import { missions } from "./missions.js";
 import Form from "next/form";
 
@@ -26,9 +26,9 @@ export default function MissionForm({ formState, updateFormState }) {
                                 {Object.keys(missions[i][ii]).map((iii, nnn) => {counter ++; return (
                                     <div className={styles.inputGroup} key={nnn}>
                                         <label htmlFor={i.concat(ii.concat(iii))}>{iii}</label>
-                                        <input type="radio" id={i.concat(ii.concat(iii))} name={i.concat(ii)} checked={formState[i.concat(ii)] == iii} onChange={e => {
+                                        <input type="radio" id={i.concat(ii.concat(iii))} name={i.concat(ii)} checked={formState[i.concat(" - ".concat(ii))] == iii} onChange={e => {
                                             let tempFormState2 = {...formState};
-                                            tempFormState2[i.concat(ii)] = iii;
+                                            tempFormState2[i.concat(" - ".concat(ii))] = iii;
                                             updateFormState(tempFormState2);
                                         }} />
                                     </div>

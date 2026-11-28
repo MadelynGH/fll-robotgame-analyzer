@@ -2,6 +2,7 @@
     margin: 20px;
     display: flex;
     flex-flow: row wrap;
+    align-items: center;
     width: fit-content;
     margin-left: auto;
     margin-right: auto;

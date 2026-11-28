@@ -15,11 +15,12 @@ export default function Setup() {
 
     return (
         <>
-            <h3>Fill out what would happen if ALL your missions worked.</h3>
+            <h3>Fill out what would happen if EVERYTHING went right.</h3>
             <MissionForm formState={formState} updateFormState={updateFormState} />
             <button onClick={() => {
                 if (Object.keys(formState).length == Object.keys(missions).length) {
-                    localStorage.setItem("bestCaseScenario", formState);
+                    localStorage.setItem("bestCaseScenario", JSON.stringify(formState));
+                    localStorage.setItem("loggedRuns", JSON.stringify([]));
                     router.push("/dashboard");
                 } else {
                     alert("Please fill out all fields.");

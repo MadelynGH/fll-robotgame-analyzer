@@ -14,14 +14,14 @@ export default function LogRun() {
     const router = useRouter();
     useEffect(() => {
         updateFormState({});
-    }, [])
+    }, []);
 
     return (
         <>
             <MissionForm formState={formState} updateFormState={updateFormState} />
             <button onClick={() => {
                 if (Object.keys(formState).length == Object.keys(missions).length) {
-                    localStorage.setItem("loggedRuns", localStorage.getItem("loggedRuns") ? [...localStorage.getItem("loggedRuns"), formState] : [formState]);
+                    localStorage.setItem("loggedRuns", JSON.stringify([...JSON.parse(localStorage.getItem("loggedRuns")), formState]));
                     updateFormState({});
                     router.push("/dashboard");
                 } else {

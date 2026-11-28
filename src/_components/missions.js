@@ -1,8 +1,8 @@
 export const missions = {
     "Humongous Fungus": {
         "fully extended": {
-            true: 20,
-            false: 0
+            false: 0,
+            true: 20
         }
     },
     "Leafcutter Frenzy": {
