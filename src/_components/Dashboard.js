@@ -115,7 +115,7 @@ export default function Dashboard() {
         for (let item of Object.keys(bestCaseScenario)) {
             let reliability = 0;
             for (let run in loggedRuns) {
-                if (loggedRuns[run][item] >= bestCaseScenario[item] && loggedRuns[run][item] && !loggedRuns[run][item].includes("Precision Tokens") && !loggedRuns[run][item].includes("Fragile Microhabitats")) {
+                if (loggedRuns[run][item] >= bestCaseScenario[item] && loggedRuns[run][item] && ((Object.keys(missions[item.split(" - ")[0]][item.split(" - ")[1]]).findIndex(i => i == loggedRuns[run][item])) != 0) && !(item.includes("Precision Tokens")) && !(item.includes("Fragile Microhabitats"))) {
                     reliability ++;
                 }
             }
