@@ -2,7 +2,29 @@
 import { useEffect, useState } from "react";
 import { Montserrat } from "next/font/google";
 import { useRouter } from "next/navigation";
-import { missions } from "./missions.js";
+import { missions, calculateScore } from "./missions.js";
+import { Line } from "react-chartjs-2";
+
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 const montserrat = Montserrat({
     weight: ["600"]
@@ -14,7 +36,7 @@ function RunDisplay({ loggedRuns }) {
     return (
         <div style={{
             display: "flex",
-            flexFlow: "row wrap",
+            flexFlow: "column wrap",
             justifyContent: "center",
             alignItems: "space-evenly",
             border: "1px solid black",
@@ -25,8 +47,45 @@ function RunDisplay({ loggedRuns }) {
             marginRight: "auto",
             borderRadius: "10px"
         }}>
-            {/* {JSON.stringify(loggedRuns[runCarouselState])} */}
-            <h3 style={{width: "100%"}}>Run {runCarouselState + 1}</h3>
+            <h3 style={{
+                marginBottom: 0
+            }}>Logged Runs:</h3>
+            <div style={{
+                borderTop: "1px solid gray",
+                borderBottom: "1px solid gray",
+                margin: "20px",
+                padding: "20px",
+                display: "flex",
+                flexFlow: "row wrap",
+                justifyContent: "space-between"
+            }}>
+                <button onClick={() => updateRunCarouselState((runCarouselState - 1) >= 0 ? ((runCarouselState - 1) % loggedRuns.length) : (loggedRuns.length - 1))} style={{
+                    color: "navy",
+                    boxShadow: "none",
+                    background: "none",
+                    border: "none",
+                    fontSize: "2em"
+                }}>{"←"}</button>
+                <div style={{
+                    width: "fit-content"
+                }}>
+                    <h4 style={{
+                        marginTop: 0,
+                        marginBottom: "10px",
+                    }}>Run #{runCarouselState + 1}</h4>
+                    <span style={{
+                        marginTop: 0,
+                        fontWeight: 700
+                    }}><u>Score: {calculateScore(loggedRuns[runCarouselState])}</u><br /><span style={{fontSize: "0.6em"}}> (without HF and RR bonuses)</span></span>
+                </div>
+                <button onClick={() => updateRunCarouselState((runCarouselState + 1) % loggedRuns.length)} style={{
+                    color: "navy",
+                    boxShadow: "none",
+                    background: "none",
+                    border: "none",
+                    fontSize: "2em"
+                }}>{"→"}</button>
+            </div>
             <ul style={{lineHeight: "2"}}>
                 {Object.keys(loggedRuns[runCarouselState]).map((item, index) => {
                     return (
@@ -34,11 +93,6 @@ function RunDisplay({ loggedRuns }) {
                     );
                 })}
             </ul>
-            <div style={{width: "100%", height: "0"}}></div>
-            <div>
-                <button onClick={() => updateRunCarouselState((runCarouselState - 1) >= 0 ? ((runCarouselState - 1) % loggedRuns.length) : (loggedRuns.length - 1))}>{"←"}</button>
-                <button onClick={() => updateRunCarouselState((runCarouselState + 1) % loggedRuns.length)}>{"→"}</button>
-            </div>
         </div>
     );
 }
@@ -46,9 +100,11 @@ function RunDisplay({ loggedRuns }) {
 export default function Dashboard() {
     const [loggedRuns, updateLoggedRuns] = useState([]);
     const [bestCaseScenario, updateBestCaseScenario] = useState({});
+    const [maxScore, updateMaxScore] = useState(0);
     useEffect(() => {
         updateLoggedRuns(JSON.parse(localStorage.getItem("loggedRuns")));
         updateBestCaseScenario(JSON.parse(localStorage.getItem("bestCaseScenario")));
+        updateMaxScore(localStorage.getItem("maxScore"));
     }, []);
     const router = useRouter();
 
@@ -81,22 +137,61 @@ export default function Dashboard() {
 
     return (
         <>
-            <button className={montserrat.className} onClick={() => router.push("/log-run")}>+ Log New Run</button>
-            {loggedRuns && bestCaseScenario ? (loggedRuns.length > 0 ? <div style={{
-                padding: "20px",
-                border: "1px solid darkcyan",
-                width: "fit-content",
-                marginLeft: "auto",
-                marginRight: "auto",
-                borderRadius: "10px",
-                marginTop: "20px",
-                marginBottom: "20px"
-            }}><h3>Most Reliable Mission Part(s):</h3>{analyzeRuns()}</div> : null) : null}
-            {loggedRuns ? (loggedRuns.length > 0 ?
+            {(loggedRuns && bestCaseScenario && maxScore) ?
                 <>
-                    <RunDisplay loggedRuns={loggedRuns} />
+                    <h3><u>Max Score: {maxScore}</u><br /><span style={{fontSize: "0.6em"}}> (without HF and RR bonuses)</span></h3>
+                    
+                    <button className={montserrat.className} onClick={() => router.push("/log-run")}>+ Log New Run</button>
+                    
+                    {loggedRuns.length > 0 ?
+                        <>
+                            <div style={{
+                                width: "50vw",
+                                marginLeft: "auto",
+                                marginRight: "auto"
+                            }}>
+                                <Line data={{
+                                    labels: loggedRuns.map((i, n) => `Run ${n + 1}`),
+                                    "datasets": [
+                                        {
+                                            id: 1,
+                                            label: "Score",
+                                            data: loggedRuns.map(i => calculateScore(i)),
+                                            borderColor: "darkcyan",
+                                            backgroundColor: "white"
+                                        }
+                                    ]
+                                }} options={{
+                                    responsive: true,
+                                    plugins: {
+                                        title: {
+                                            display: true,
+                                            text: "All Run Scores"
+                                        }
+                                    },
+                                    scales: {
+                                        y: {
+                                            min: 0,
+                                            max: 530
+                                        }
+                                    }
+                                }} />
+                            </div>
+                            <div style={{
+                                padding: "20px",
+                                border: "1px solid darkcyan",
+                                width: "fit-content",
+                                marginLeft: "auto",
+                                marginRight: "auto",
+                                borderRadius: "10px",
+                                marginTop: "20px",
+                                marginBottom: "20px"
+                            }}><h3>Most Reliable Mission Part(s):</h3>{analyzeRuns()}</div>
+                            <RunDisplay loggedRuns={loggedRuns} />
+                        </>
+                    : <h3>No runs logged yet.</h3>}
                 </>
-            : <h3>No runs logged yet.</h3>) : null}
+            : null}
         </>
     );
 }

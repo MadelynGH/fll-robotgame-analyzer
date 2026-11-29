@@ -1,5 +1,6 @@
 body {
     text-align: center;
+    font-size: 1.2em;
 }
 
 button {
@@ -40,4 +41,5 @@ ul {
 
 li {
     width: fit-content;
+    text-align: left;
 }

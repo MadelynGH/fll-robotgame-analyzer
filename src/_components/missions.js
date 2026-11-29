@@ -134,7 +134,7 @@ export const missions = {
                 false: 0,
                 true: 10
             },
-            "the garden skylight is copmletely in": {
+            "the garden skylight is completely in": {
                 false: 0,
                 true: 10
             },
@@ -152,6 +152,20 @@ export const missions = {
 let tempMissionsLength = 0;
 Object.keys(missions).forEach((i) => {
     tempMissionsLength += Object.keys(missions[i]).length;
-})
+});
 
 export const missionsLength = tempMissionsLength;
+
+export function calculateScore(run) {
+    let score = 0;
+
+    for (let i of Object.keys(run)) {
+        let split = i.split(" - ");
+        score += missions[split[0]][split[1]][run[i]];
+    }
+
+    score += 20; // (this is for equipment inspection)
+
+    // (this is the score without the bonuses from HF and RR)
+    return score;
+}

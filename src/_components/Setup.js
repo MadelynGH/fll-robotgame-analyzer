@@ -3,7 +3,7 @@ import { useState } from "react";
 import MissionForm from "./MissionForm.js";
 import { useRouter } from "next/navigation";
 import { Montserrat } from "next/font/google";
-import { missions, missionsLength } from "./missions.js";
+import { missions, missionsLength, calculateScore } from "./missions.js";
 
 const montserrat = Montserrat({
     weight: ["600"]
@@ -21,10 +21,9 @@ export default function Setup() {
                 if (Object.keys(formState).length == missionsLength) {
                     localStorage.setItem("bestCaseScenario", JSON.stringify(formState));
                     localStorage.setItem("loggedRuns", JSON.stringify([]));
+                    localStorage.setItem("maxScore", calculateScore((formState)));
                     router.push("/dashboard");
                 } else {
-                    console.log(Object.keys(formState));
-                    console.log(Object.keys(missionsLength));
                     alert("Please fill out all fields.");
                 }
             }} className={montserrat.className}>Next</button>
