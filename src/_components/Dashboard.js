@@ -59,7 +59,7 @@ export default function Dashboard() {
         for (let item of Object.keys(bestCaseScenario)) {
             let reliability = 0;
             for (let run in loggedRuns) {
-                if (loggedRuns[run][item] >= bestCaseScenario[item] && loggedRuns[run][item]) {
+                if (loggedRuns[run][item] >= bestCaseScenario[item] && loggedRuns[run][item] && !loggedRuns[run][item].includes("Precision Tokens") && !loggedRuns[run][item].includes("Fragile Microhabitats")) {
                     reliability ++;
                 }
             }
