@@ -39,7 +39,7 @@ function RunDisplay({ loggedRuns }) {
             flexFlow: "column wrap",
             justifyContent: "center",
             alignItems: "space-evenly",
-            border: "1px solid black",
+            border: "1px solid darkcyan",
             padding: "20px",
             width: "60%",
             height: "fit-content",
@@ -132,16 +132,46 @@ export default function Dashboard() {
             }
         }
 
-        return <ul>{mostReliableMissions.map((i, n) => <li key={n}>{i}</li>)}</ul>;
+        return (
+        <>
+            <h4 style={{
+                fontWeight: "600"
+            }}>(these all worked {reliabilityRecord}/{loggedRuns.length} times)</h4>
+            <ul>{mostReliableMissions.map((i, n) => <li key={n}>{i}</li>)}</ul>
+        </>);
     }
 
     return (
         <>
             {(loggedRuns && bestCaseScenario && maxScore) ?
                 <>
+                    <button style={{
+                        color: "darkred",
+                        background: "none",
+                        border: "none",
+                        boxShadow: "none",
+                        borderBottom: "1px solid darkred",
+                        borderRadius: "0",
+                        fontSize: "0.7em",
+                        padding: "2px",
+                        position: "fixed",
+                        top: "10px",
+                        right: "10px"
+                    }} className={montserrat.className} onClick={() => {
+                        let confirmation = confirm("Are you sure you want to clear all your data? This includes all your logged runs and your best-case-scenario run data.")
+                        if (confirmation == true) {
+                            localStorage.clear();
+                            router.push("/setup");
+                        }
+                    }}>Clear Everything</button>
+
                     <h3><u>Max Score: {maxScore}</u><br /><span style={{fontSize: "0.6em"}}> (without HF and RR bonuses)</span></h3>
                     
                     <button className={montserrat.className} onClick={() => router.push("/log-run")}>+ Log New Run</button>
+
+                    <hr style={{
+                        margin: "40px"
+                    }} />
                     
                     {loggedRuns.length > 0 ?
                         <>
