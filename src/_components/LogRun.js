@@ -3,7 +3,7 @@ import MissionForm from "./MissionForm.js";
 import { useState, useEffect } from "react";
 import { Montserrat } from "next/font/google";
 import { useRouter } from "next/navigation";
-import { missions } from "./missions.js";
+import { missions, missionsLength } from "./missions.js";
 
 const montserrat = Montserrat({
     weight: ["600"]
@@ -20,7 +20,7 @@ export default function LogRun() {
         <>
             <MissionForm formState={formState} updateFormState={updateFormState} />
             <button onClick={() => {
-                if (Object.keys(formState).length == Object.keys(missions).length) {
+                if (Object.keys(formState).length == missionsLength) {
                     localStorage.setItem("loggedRuns", JSON.stringify([...JSON.parse(localStorage.getItem("loggedRuns")), formState]));
                     updateFormState({});
                     router.push("/dashboard");
