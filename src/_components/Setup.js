@@ -21,7 +21,7 @@ export default function Setup() {
                 if (Object.keys(formState).length == missionsLength) {
                     localStorage.setItem("bestCaseScenario", JSON.stringify(formState));
                     localStorage.setItem("loggedRuns", JSON.stringify([]));
-                    localStorage.setItem("maxScore", calculateScore((formState)));
+                    localStorage.setItem("maxScore", calculateScore((formState)) + 20);
                     router.push("/dashboard");
                 } else {
                     alert("Please fill out all fields.");

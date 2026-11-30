@@ -13,7 +13,9 @@ export default function RootLayout({ children }) {
   return (
     <html>
       <body className={montserrat.className}>
-        <h1>FLL Robot Game Analyzer</h1>
+        <h1 style={{
+          color: "navy"
+        }}>FLL BIOGLOW Robot Game Analyzer</h1>
         {children}
       </body>
     </html>

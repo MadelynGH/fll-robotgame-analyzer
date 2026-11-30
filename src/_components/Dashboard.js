@@ -30,7 +30,44 @@ const montserrat = Montserrat({
     weight: ["600"]
 });
 
-function RunDisplay({ loggedRuns }) {
+function calcMean(set) {
+    let sum = 0;
+    set.forEach(i => sum += i);
+    
+    return Math.round(sum / set.length);
+}
+
+function calcMedian(set) {
+    let sortedSet = set.sort((a, b) => a > b ? 1 : (a < b ? -1 : 0));
+
+    if (sortedSet.length % 2 == 1) {
+        return sortedSet[Math.ceil(sortedSet.length/2)-1];
+    } else {
+        return calcMean([sortedSet[(sortedSet.length/2)-1], sortedSet[(sortedSet.length/2)]]);
+    }
+}
+
+function calcMode(set) {
+    const uniqueSet = [];
+    set.forEach((i) => {
+        !(uniqueSet.includes(i)) ? uniqueSet.push(i) : null;
+    });
+
+    let appearanceRecord = 0;
+    const appearanceNumbers = [];
+    uniqueSet.forEach((i) => {
+        let appearances = set.filter(ii => i == ii).length;
+        appearanceNumbers.push(appearances);
+        appearances > appearanceRecord ? appearanceRecord = appearances : null;
+    });
+
+    let modes = [];
+    appearanceNumbers.forEach((i, n) => i == appearanceRecord ? modes.push(uniqueSet[n]) : null)
+
+    return modes.toString();
+}
+
+function RunCarousel({ loggedRuns }) {
     const [runCarouselState, updateRunCarouselState] = useState(0);
     
     return (
@@ -111,6 +148,7 @@ export default function Dashboard() {
     function analyzeRuns() {
         // most reliable mission
         let reliabilityRecord = 0;
+        let negativeReliablilityRecord = null;
         let reliabilityScores = [];
         for (let item of Object.keys(bestCaseScenario)) {
             let reliability = 0;
@@ -122,22 +160,45 @@ export default function Dashboard() {
             if (reliability > reliabilityRecord) {
                 reliabilityRecord = reliability;
             }
+            if (((reliability < negativeReliablilityRecord || negativeReliablilityRecord == null) && ((Object.keys(missions[item.split(" - ")[0]][item.split(" - ")[1]]).findIndex(i => i == bestCaseScenario[item])) != 0)) && !(item.includes("Precision Tokens")) && !(item.includes("Fragile Microhabitats"))) {
+                negativeReliablilityRecord = reliability;
+            }
             reliabilityScores.push(reliability);
         }
 
         let mostReliableMissions = [];
         for (let item in Object.keys(bestCaseScenario)) {
-            if (reliabilityScores[Object.keys(bestCaseScenario).findIndex((i) => i == Object.keys(bestCaseScenario)[item])] == reliabilityRecord) {
+            if ((reliabilityScores[Object.keys(bestCaseScenario).findIndex((i) => i == Object.keys(bestCaseScenario)[item])] == reliabilityRecord) && !(item.includes("Precision Tokens")) && !(item.includes("Fragile Microhabitats")))  {
                 mostReliableMissions.push(Object.keys(bestCaseScenario)[item]);
+            }
+        }
+
+        let leastReliableMissions = [];
+        for (let item in Object.keys(bestCaseScenario)) {
+            if ((reliabilityScores[Object.keys(bestCaseScenario).findIndex((i) => i == Object.keys(bestCaseScenario)[item])] == negativeReliablilityRecord) && ((Object.keys(missions[Object.keys(bestCaseScenario)[item].split(" - ")[0]][Object.keys(bestCaseScenario)[item].split(" - ")[1]]).findIndex(i => i == bestCaseScenario[Object.keys(bestCaseScenario)[item]])) != 0)) {
+                leastReliableMissions.push(Object.keys(bestCaseScenario)[item]);
             }
         }
 
         return (
         <>
+            <h3>Most Reliable Mission Task{mostReliableMissions.length > 1 ? "s" : ""}:</h3>
             <h4 style={{
                 fontWeight: "600"
             }}>(these all worked {reliabilityRecord}/{loggedRuns.length} times)</h4>
-            <ul>{mostReliableMissions.map((i, n) => <li key={n}>{i}</li>)}</ul>
+            <ul style={{
+                width: "fitContent",
+                marginLeft: 0
+            }}>{mostReliableMissions.map((i, n) => <li key={n}>{i}</li>)}</ul>
+
+            <h3>Least Reliable Mission Task{leastReliableMissions.length > 1 ? "s" : ""}:</h3>
+            <h4 style={{
+                fontWeight: "600"
+            }}>(these all worked {negativeReliablilityRecord}/{loggedRuns.length} times)</h4>
+            <ul style={{
+                width: "fitContent",
+                marginLeft: 0
+            }}>{leastReliableMissions.map((i, n) => <li key={n}>{i}</li>)}</ul>
         </>);
     }
 
@@ -156,7 +217,8 @@ export default function Dashboard() {
                         padding: "2px",
                         position: "fixed",
                         top: "10px",
-                        right: "10px"
+                        right: "10px",
+                        backgroundColor: "white"
                     }} className={montserrat.className} onClick={() => {
                         let confirmation = confirm("Are you sure you want to clear all your data? This includes all your logged runs and your best-case-scenario run data.")
                         if (confirmation == true) {
@@ -165,7 +227,7 @@ export default function Dashboard() {
                         }
                     }}>Clear Everything</button>
 
-                    <h3><u>Max Score: {maxScore}</u><br /><span style={{fontSize: "0.6em"}}> (without HF and RR bonuses)</span></h3>
+                    <h3><u>Max Score: {maxScore}</u><br /><span style={{fontSize: "0.6em"}}> (including HF and RR bonuses)</span></h3>
                     
                     <button className={montserrat.className} onClick={() => router.push("/log-run")}>+ Log New Run</button>
 
@@ -178,7 +240,10 @@ export default function Dashboard() {
                             <div style={{
                                 width: "50vw",
                                 marginLeft: "auto",
-                                marginRight: "auto"
+                                marginRight: "auto",
+                                padding: "20px",
+                                border: "1px solid darkcyan",
+                                borderRadius: "10px"
                             }}>
                                 <Line data={{
                                     labels: loggedRuns.map((i, n) => `Run ${n + 1}`),
@@ -196,7 +261,7 @@ export default function Dashboard() {
                                     plugins: {
                                         title: {
                                             display: true,
-                                            text: "All Run Scores"
+                                            text: "All Run Scores (without HF and RR bonuses)"
                                         }
                                     },
                                     scales: {
@@ -206,6 +271,15 @@ export default function Dashboard() {
                                         }
                                     }
                                 }} />
+                                <h4 style={{
+                                    fontWeight: "600"
+                                }}>Mean score: {calcMean(loggedRuns.map(i => calculateScore(i)))}</h4>
+                                <h4 style={{
+                                    fontWeight: "600"
+                                }}>Median score: {calcMedian(loggedRuns.map(i => calculateScore(i)))}</h4>
+                                <h4 style={{
+                                    fontWeight: "600"
+                                }}>Mode(s): {calcMode(loggedRuns.map(i => calculateScore(i)))}</h4>
                             </div>
                             <div style={{
                                 padding: "20px",
@@ -214,10 +288,10 @@ export default function Dashboard() {
                                 marginLeft: "auto",
                                 marginRight: "auto",
                                 borderRadius: "10px",
-                                marginTop: "20px",
-                                marginBottom: "20px"
-                            }}><h3>Most Reliable Mission Part(s):</h3>{analyzeRuns()}</div>
-                            <RunDisplay loggedRuns={loggedRuns} />
+                                marginTop: "40px",
+                                marginBottom: "40px"
+                            }}>{analyzeRuns()}</div>
+                            <RunCarousel loggedRuns={loggedRuns} />
                         </>
                     : <h3>No runs logged yet.</h3>}
                 </>

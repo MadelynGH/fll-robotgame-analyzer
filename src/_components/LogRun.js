@@ -12,9 +12,6 @@ const montserrat = Montserrat({
 export default function LogRun() {
     const [formState, updateFormState] = useState({});
     const router = useRouter();
-    useEffect(() => {
-        updateFormState({});
-    }, []);
 
     return (
         <>
